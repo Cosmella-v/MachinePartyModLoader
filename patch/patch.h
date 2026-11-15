@@ -8,8 +8,12 @@
 #include <stdexcept>
 #include <string>
 
+<<<<<<< HEAD
 #include <asp/fs.hpp>
 #include "util/util.hpp"
+=======
+#include "asp2/fs.h"
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 namespace mpml {
 
@@ -18,12 +22,21 @@ struct Error : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
 
+<<<<<<< HEAD
 
 
 struct Paths {
     asp::fs::Path original; // e.g. "Machine Party.pck"     (never touched)
     asp::fs::Path modded;   // e.g. "Machine Party.modded.pck"
     asp::fs::Path record() const;
+=======
+using LogFn = std::function<void(const std::string&)>;
+
+struct Paths {
+    asp2::fs::Path original; // e.g. "Machine Party.pck"     (never touched)
+    asp2::fs::Path modded;   // e.g. "Machine Party.modded.pck"
+    asp2::fs::Path record() const;
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 };
 
 struct Result {
@@ -33,7 +46,11 @@ struct Result {
 };
 
 // Find the game's .pck next to `gameExe` (prefers "<exe name>.pck").
+<<<<<<< HEAD
 std::optional<Paths> PathsFromExe(const asp::fs::Path& gameExe);
+=======
+std::optional<Paths> PathsFromExe(const asp2::fs::Path& gameExe);
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 // Cheap check first (size + mtime), then a hash of the original, and only
 // rebuild the modded copy when the game's pck really changed or the
@@ -41,9 +58,14 @@ std::optional<Paths> PathsFromExe(const asp::fs::Path& gameExe);
 Result EnsureModdedPck(const Paths& paths, const LogFn& log = nullptr);
 
 // Creates the loader folders next to the game: mods/ (with the example
+<<<<<<< HEAD
 // console mod when new), MachinePartyModLoader/plugins (with one example loose script when new) and
 // MachinePartyModLoader/loader.cfg (the settings file, defaults only).
 void EnsureLoaderFolders(const asp::fs::Path& gameDir, const LogFn& log = nullptr);
+=======
+// console mod when new) and gd/ (with one example loose script when new).
+void EnsureLoaderFolders(const asp2::fs::Path& gameDir, const LogFn& log = nullptr);
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 // Remove the modded pck and its record.
 void RemoveModded(const Paths& paths, const LogFn& log = nullptr);

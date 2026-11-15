@@ -7,7 +7,11 @@
 #include <utility>
 #include <vector>
 
+<<<<<<< HEAD
 #include <asp/fs.hpp>
+=======
+#include "asp2/fs.h"
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 namespace mpml {
 namespace pck {
@@ -39,7 +43,11 @@ struct Entry {
 
 class Pck {
 public:
+<<<<<<< HEAD
     explicit Pck(const asp::fs::Path& path); // throws mpml::Error
+=======
+    explicit Pck(const asp2::fs::Path& path); // throws mpml::Error
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
     int fmt() const { return fmt_; }
     uint32_t version(int i) const { return ver_[i]; }
@@ -52,19 +60,33 @@ public:
 
     // Format >= 3: append new data + new index to `target` (a byte-identical
     // copy of the file this object was parsed from) and repoint the header.
+<<<<<<< HEAD
     void appendPatchV3(const asp::fs::Path& target);
     // Format < 3: write a complete rewritten pack to `out`.
     void rewriteV2(const asp::fs::Path& out);
+=======
+    void appendPatchV3(const asp2::fs::Path& target);
+    // Format < 3: write a complete rewritten pack to `out`.
+    void rewriteV2(const asp2::fs::Path& out);
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 private:
     bool rel() const { return (flags_ & kPackRelFilebase) != 0; }
     std::string norm(const std::string& p) const;
     const Entry* find(const std::string& resPath) const;
+<<<<<<< HEAD
     void locateDirectoryV3(const uint8_t* head, size_t headLen, asp::fs::File& f);
     bool parseDirectory(asp::fs::File& f, uint64_t start, bool hasCount, std::vector<Entry>& out) const;
     std::vector<uint8_t> encodeIndex(const std::vector<Entry>& entries) const;
 
     asp::fs::Path path_;
+=======
+    void locateDirectoryV3(const uint8_t* head, size_t headLen, asp2::fs::File& f);
+    bool parseDirectory(asp2::fs::File& f, uint64_t start, bool hasCount, std::vector<Entry>& out) const;
+    std::vector<uint8_t> encodeIndex(const std::vector<Entry>& entries) const;
+
+    asp2::fs::Path path_;
+>>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
     uint64_t filesize_ = 0;
     std::vector<Entry> entries_;
     int fmt_ = 2;
