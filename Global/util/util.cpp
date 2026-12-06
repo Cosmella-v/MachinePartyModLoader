@@ -8,10 +8,6 @@
 #include <io.h>
 #endif
 
-#if defined(_WIN32)
-#include <io.h>
-#endif
-
 #include <asp/iter.hpp>
 
 #ifdef _WIN32
