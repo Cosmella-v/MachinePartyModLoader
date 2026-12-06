@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 // winmm.dll proxy. Windows loads this instead of the system version.dll because it
-=======
-// version.dll proxy. Windows loads this instead of the system version.dll because it
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 // sits next to the game exe, i.e. before Godot's code runs.
 //
 //   Make sure <game>.modded.pck is a current patched copy of the game's pck
@@ -19,18 +15,12 @@
 #include <windows.h>
 
 #include "MinHook.h"
-<<<<<<< HEAD
 #include <asp/fs.hpp>
 #include "logger/logger.hpp"
 #include "patch.h"
 #include "settings/settings.hpp"
 #include "util/util.hpp"
 #include "directories/paths.hpp"
-=======
-#include "asp2/fs.h"
-#include "logger/logger.hpp"
-#include "patch.h"
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 extern "C" BOOL InitializeProxy();
 
@@ -42,11 +32,6 @@ CreateFileW_t g_realCreateFileW = nullptr;
 std::wstring g_originalFull; // normalized absolute path of the game's pck (no \\?\ prefix)
 std::wstring g_moddedFull;   // absolute path of the modded copy
 logger g_log;
-<<<<<<< HEAD
-=======
-volatile LONG g_pckOpens = 0;
-volatile LONG g_writeLogs = 0;
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 // windows WideChars are weird, this fixes that
 std::string Narrow(const wchar_t *w) {
@@ -57,13 +42,10 @@ std::string Narrow(const wchar_t *w) {
         WideCharToMultiByte(CP_UTF8, 0, w, -1, s.data(), n, nullptr, nullptr);
         return s;
 }
-<<<<<<< HEAD
 // windows Widen are weird
 std::wstring Widen(const std::string& str) {
     return std::wstring(str.begin(), str.end());
 }
-=======
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 void Log(const std::string &s) { g_log.log(s); }
 
@@ -83,20 +65,6 @@ bool EndsWithPck(const wchar_t *p) {
         return n >= 4 && _wcsicmp(p + n - 4, L".pck") == 0;
 }
 
-<<<<<<< HEAD
-=======
-// Diagnostic: lets the log reveal where the game's user:// folder is (godot.log / modloader.log).
-bool LooksInteresting(const wchar_t *p) {
-        wchar_t low[600];
-        size_t n = std::wcslen(p);
-        if (n == 0 || n >= sizeof low / sizeof *low)
-                return false;
-        for (size_t i = 0; i <= n; ++i)
-                low[i] = (p[i] >= L'A' && p[i] <= L'Z') ? wchar_t(p[i] + 32) : p[i];
-        return std::wcsstr(low, L"godot.log") || std::wcsstr(low, L"modloader") ||
-               std::wcsstr(low, L"app_userdata");
-}
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 HANDLE WINAPI HookedCreateFileW(LPCWSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES sa, DWORD disposition, DWORD flags, HANDLE tmpl) {
         const bool writing = (access & (GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA)) != 0;
@@ -104,18 +72,7 @@ HANDLE WINAPI HookedCreateFileW(LPCWSTR name, DWORD access, DWORD share, LPSECUR
         if (name && !writing && EndsWithPck(name)) {
                 std::wstring full = FullPath(name);
                 redirect = !full.empty() && _wcsicmp(full.c_str(), g_originalFull.c_str()) == 0;
-<<<<<<< HEAD
                 if (redirect) name = g_moddedFull.c_str();
-=======
-                LONG n = InterlockedIncrement(&g_pckOpens);
-                if (n <= 3 || (redirect && n % 500 == 0))
-                        Log(".pck open #" + std::to_string(n) + ": " + Narrow(name) + (redirect ? "  -> redirected to modded" : "  (modded/other, passed through)"));
-                if (redirect)
-                        name = g_moddedFull.c_str();
-        } else if (name && writing && InterlockedCompareExchange(&g_writeLogs, 0, 0) < 20 && LooksInteresting(name)) {
-                InterlockedIncrement(&g_writeLogs);
-                Log(std::string("game writes: ") + Narrow(name));
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
         }
         return g_realCreateFileW(name, access, share, sa, disposition, flags, tmpl);
 }
@@ -151,7 +108,6 @@ bool InstallHook(const char *name, void *detour, void **original) {
         return true;
 }
 
-<<<<<<< HEAD
 // settings::Values.console = true -> give the (windowed) game a console so the
 // loader logs are visible live. Off by default; flipped by loader.cfg.
 void EnableConsole() {
@@ -182,15 +138,6 @@ void Run() {
 
         if (mpml::settings::load(mpml::settings::fileFor(gameDir, "loader.cfg")).logging) g_log.setFile(dirs::logs(gameDir) / "mpml_proxy.log");
         Log("proxy loaded in: " + exe.string()); // proves Windows loaded this DLL
-=======
-void Run() {
-        const asp2::fs::Path exe = asp2::fs::executablePath();
-        if (exe.empty())
-                return;
-
-        g_log.setFile(exe.parent() / "mpml_proxy.log");
-        Log("proxy loaded in: " + exe.str()); // proves Windows loaded this DLL
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
         auto paths = PathsFromExe(exe);
         if (!paths) {
@@ -204,17 +151,10 @@ void Run() {
                 Log("patching failed, starting vanilla: " + r.message);
                 return;
         }
-<<<<<<< HEAD
         dirs::AddFolders(util::parentOf(paths->original), Log);
 
         g_originalFull = paths->original.native();
         g_moddedFull = paths->modded.native();
-=======
-        EnsureLoaderFolders(paths->original.parent(), Log);
-
-        g_originalFull = paths->original.wstr();
-        g_moddedFull = paths->modded.wstr();
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
         Log("original: " + Narrow(FullPath(g_originalFull.c_str()).c_str()));
         Log("modded:   " + Narrow(FullPath(g_moddedFull.c_str()).c_str()));
 

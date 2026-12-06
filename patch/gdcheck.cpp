@@ -6,18 +6,12 @@
 #include <cstring>
 #include <map>
 #include <string>
-<<<<<<< HEAD
 #include <utility>
 #include <vector>
 
 #include <miniz.h>
 
 #include "util/util.hpp"
-=======
-#include <vector>
-
-#include "version.h"
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 
 namespace mpml {
 namespace gd {
@@ -440,20 +434,10 @@ std::string hex16(uint64_t v) {
     return b;
 }
 
-<<<<<<< HEAD
 bool loadCached(const asp::fs::Path& p, std::vector<Diag>& out) {
     auto res = asp::fs::readToString(p);
     if (res.isErr()) return false;
     std::string s = std::move(res).unwrap();
-=======
-bool loadCached(const asp2::fs::Path& p, std::vector<Diag>& out) {
-    std::string s;
-    try {
-        s = asp2::fs::readText(p);
-    } catch (...) {
-        return false;
-    }
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
     std::vector<Diag> parsed;
     size_t start = 0;
     while (start <= s.size()) {
@@ -478,11 +462,7 @@ bool loadCached(const asp2::fs::Path& p, std::vector<Diag>& out) {
     return true;
 }
 
-<<<<<<< HEAD
 void saveCached(const asp::fs::Path& p, const std::vector<Diag>& diags) {
-=======
-void saveCached(const asp2::fs::Path& p, const std::vector<Diag>& diags) {
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
     std::string s;
     for (const Diag& d : diags) {
         s += d.error ? "E " : "W ";
@@ -491,11 +471,7 @@ void saveCached(const asp2::fs::Path& p, const std::vector<Diag>& diags) {
         s += d.msg;
         s += '\n';
     }
-<<<<<<< HEAD
     (void)asp::fs::write(p, s);
-=======
-    asp2::fs::writeText(p, s);
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 }
 
 std::string describe(const Diag& d) {
@@ -507,7 +483,6 @@ std::string describe(const Diag& d) {
 // The public API below speaks in Detail's types.
 using namespace Detail;
 
-<<<<<<< HEAD
 // --- zip mods: same check for the .gd files packed inside a .zip ------------
 
 // Zip verdicts cache in one file per zip:
@@ -632,8 +607,6 @@ void checkZip(const asp::fs::Path& zipPath, const asp::fs::Path& cacheDir, bool 
     }
 }
 
-=======
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -650,7 +623,6 @@ std::vector<Diag> CheckSource(const std::string& src) {
     return diags;
 }
 
-<<<<<<< HEAD
 // --- per-file + per-zip checking --------------------------------------------
 
 static void checkOneFile(const asp::fs::Path& f, const asp::fs::Path& cdir, bool useCache,
@@ -710,79 +682,19 @@ int CheckRoots(const std::vector<asp::fs::Path>& roots, const asp::fs::Path& cac
                bool writeReport, bool useCache) {
     std::vector<FileResult> all;
     for (const asp::fs::Path& root : roots) {
-=======
-std::vector<FileResult> CheckTree(const asp2::fs::Path& root, const asp2::fs::Path& cacheDir, bool useCache) {
-    std::vector<FileResult> out;
-    std::vector<asp2::fs::Path> files;
-    if (asp2::fs::isFile(root)) {
-        if (root.ext() == ".gd") files.push_back(root);
-    } else if (asp2::fs::isDir(root)) {
-        files = asp2::fs::listFilesRecursive(root, ".gd");
-        std::sort(files.begin(), files.end(), [](const asp2::fs::Path& a, const asp2::fs::Path& b) {
-            return a.str() < b.str();
-        });
-    }
-    const asp2::fs::Path cdir = cacheDir / "compile";
-    for (const asp2::fs::Path& f : files) {
-        FileResult r;
-        r.path = f;
-        std::string key;
-        if (useCache) {
-            const uint64_t h = asp2::fs::hashFile(f);
-            if (h != 0) {
-                key = std::string(kVersion) + "-" + hex16(h);
-                const asp2::fs::Path cp = cdir / (key + ".check");
-                if (asp2::fs::isFile(cp) && loadCached(cp, r.diags)) {
-                    r.cached = true;
-                    out.push_back(std::move(r));
-                    continue;
-                }
-            }
-        }
-        std::string src;
-        try {
-            src = asp2::fs::readText(f);
-        } catch (const std::exception& e) {
-            r.diags.push_back({0, true, std::string("cannot read file: ") + e.what()});
-            out.push_back(std::move(r));
-            continue;
-        }
-        r.diags = CheckSource(src);
-        if (useCache && !key.empty()) {
-            asp2::fs::makeDirs(cdir);
-            saveCached(cdir / (key + ".check"), r.diags);
-        }
-        out.push_back(std::move(r));
-    }
-    return out;
-}
-
-int CheckRoots(const std::vector<asp2::fs::Path>& roots, const asp2::fs::Path& cacheDir, const LogFn& log,
-               bool writeReport, bool useCache) {
-    std::vector<FileResult> all;
-    for (const asp2::fs::Path& root : roots) {
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
         std::vector<FileResult> part = CheckTree(root, cacheDir, useCache);
         all.insert(all.end(), part.begin(), part.end());
     }
 
     int errors = 0, warnings = 0, cached = 0;
-<<<<<<< HEAD
     std::string report = "MPML .gd compile check (loader v" + std::string(MPML_VERSION) + ")\n";
-=======
-    std::string report = "MPML .gd compile check (loader v" + std::string(kVersion) + ")\n";
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
     for (const FileResult& r : all) {
         int e = 0, w = 0;
         for (const Diag& d : r.diags) (d.error ? e : w) += 1;
         errors += e;
         warnings += w;
         if (r.cached) ++cached;
-<<<<<<< HEAD
         std::string head = "  " + r.path.string();
-=======
-        std::string head = "  " + r.path.str();
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
         if (r.cached) head += " (cached)";
         head += e || w ? " : " + std::to_string(e) + " error(s), " + std::to_string(w) + " warning(s)" : " : ok";
         report += head + "\n";
@@ -798,7 +710,6 @@ int CheckRoots(const std::vector<asp2::fs::Path>& roots, const asp2::fs::Path& c
         for (const FileResult& r : all)
             for (const Diag& d : r.diags)
                 if (d.error)
-<<<<<<< HEAD
                     log(r.path.string() + ", line " + std::to_string(d.line) + ": " + describe(d));
         log(report);
     }
@@ -806,33 +717,14 @@ int CheckRoots(const std::vector<asp2::fs::Path>& roots, const asp2::fs::Path& c
         // the report is a convenience, never a reason to fail
         (void)asp::fs::createDirAll(cacheDir);
         (void)asp::fs::write(cacheDir / "compile_report.txt", report);
-=======
-                    log(r.path.str() + ", line " + std::to_string(d.line) + ": " + describe(d));
-        log(report);
-    }
-    if (writeReport && !cacheDir.empty()) {
-        try {
-            asp2::fs::makeDirs(cacheDir);
-            asp2::fs::writeText(cacheDir / "compile_report.txt", report);
-        } catch (...) {
-            // the report is a convenience, never a reason to fail
-        }
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
     }
     return errors;
 }
 
-<<<<<<< HEAD
 int CheckLoaderScripts(const asp::fs::Path& gameDir, const LogFn& log, bool useCache) {
     // Loader data lives next to the game: MachinePartyModLoader/ holds the
     // report and the verdict cache (modloader.log lands there too).
     const asp::fs::Path data = gameDir / "MachinePartyModLoader";
-=======
-int CheckLoaderScripts(const asp2::fs::Path& gameDir, const LogFn& log, bool useCache) {
-    // Loader data lives next to the game: MachinePartyModLoader/ holds the
-    // report and the verdict cache (modloader.log lands there too).
-    const asp2::fs::Path data = gameDir / "MachinePartyModLoader";
->>>>>>> d525f74 (Loader v6: migrate everything to asp2 + fix the ported loader)
     return CheckRoots({gameDir / "gd", gameDir / "mods"}, data / "cache", log, true, useCache);
 }
 
